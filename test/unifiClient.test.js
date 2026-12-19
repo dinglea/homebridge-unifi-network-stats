@@ -40,7 +40,15 @@ before(async () => {
             speedtest_lastrun: 0, speedtest_ping: 0 }
             : mode === 'tested' ? { subsystem: 'www', status: 'ok', latency: 2, uptime: 82556, xput_down: 872, xput_up: 943,
               speedtest_lastrun: 1793190988, speedtest_ping: 9 }
-              : { subsystem: 'www', status: 'ok', latency: 13, uptime: 1072944, xput_down: 955, xput_up: '957.5' };
+              // A speed test that ran but measured nothing, during an internet drop (2026-12-19 sample).
+              : mode === 'failedtest' ? { subsystem: 'www', status: 'ok', latency: 12, uptime: 1554, drops: 9, xput_up: 0,
+                xput_down: 0, speedtest_lastrun: 1797597470, speedtest_ping: 0 }
+              // Zeros that are not that failed-test shape: one direction measured, or no ping reported at all.
+              : mode === 'zerodown' ? { subsystem: 'www', status: 'ok', latency: 12, xput_up: 943, xput_down: 0,
+                speedtest_lastrun: 1797597470, speedtest_ping: 0 }
+              : mode === 'zeronoping' ? { subsystem: 'www', status: 'ok', latency: 12, xput_up: 0, xput_down: 0,
+                speedtest_lastrun: 1797597470 }
+              :{ subsystem: 'www', status: 'ok', latency: 13, uptime: 1072944, xput_down: 955, xput_up: '957.5' };
       const wlan = mode === 'garbage' ? { subsystem: 'wlan', num_user: 'n/a', num_guest: -1, num_disconnected: 'n/a' }
         : { subsystem: 'wlan', num_user: 44, num_guest: 2, num_iot: 2, num_ap: 3, num_disconnected: mode === 'apdown' ? 1 : 0 };
       const lan = mode === 'garbage' ? { subsystem: 'lan', num_user: null }
@@ -130,6 +138,47 @@ test('speed test results are reported once a test has run (speedtest_lastrun set
   const s = await client().getWanStats();
   assert.equal(s.speedTestDownMbps, 872);
   assert.equal(s.speedTestUpMbps, 943);
+});
+
+test('speed test results are null after a failed test (0 down, 0 up, 0 ms ping), not 0 Mbps', async () => {
+  mode = 'failedtest';
+  const s = await client().getWanStats();
+  assert.equal(s.speedTestDownMbps, null);
+  assert.equal(s.speedTestUpMbps, null);
+  // The rest of the reading is unaffected.
+  assert.equal(s.latencyMs, 12);
+  assert.equal(s.isOnline, true);
+});
+
+test('a zero speed test result still goes through unless down, up and ping are all reported as 0', async () => {
+  mode = 'zerodown';
+  let s = await client().getWanStats();
+  assert.equal(s.speedTestDownMbps, 0);
+  assert.equal(s.speedTestUpMbps, 943);
+  mode = 'zeronoping';
+  s = await client().getWanStats();
+  assert.equal(s.speedTestDownMbps, 0);
+  assert.equal(s.speedTestUpMbps, 0);
+});
+
+test('speed test sensors keep their last result across a failed test', async () => {
+  const { SpeedTestSensorAccessory } = require('../dist/speedTestSensorAccessory');
+  const { Characteristic, Service } = require('@homebridge/hap-nodejs');
+  const api = { hap: { Characteristic, Service } };
+  const quiet = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} };
+  const down = new SpeedTestSensorAccessory(quiet, api, 'Speed Test Download', 'download');
+  const up = new SpeedTestSensorAccessory(quiet, api, 'Speed Test Upload', 'upload');
+  const lux = (a) => a.getServices()[1].getCharacteristic(Characteristic.CurrentAmbientLightLevel).value;
+  const c = client();
+  for (const m of ['tested', 'failedtest', 'tested']) {
+    mode = m;
+    const s = await c.getWanStats();
+    down.updateSpeed(s.speedTestDownMbps);
+    up.updateSpeed(s.speedTestUpMbps);
+    assert.equal(lux(down), 872, m);
+    assert.equal(lux(up), 943, m);
+  }
+  assert.deepEqual(hits, { '/api/auth/login': 1, '/proxy/network/api/s/default/stat/health': 3 });
 });
 
 test('speed test sensors keep their last result across a gateway reboot', async () => {

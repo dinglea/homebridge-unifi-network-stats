@@ -831,3 +831,762 @@ Nightly research notes from tools/autofeature. Newest entries at the bottom.
   modes `rebooted` (the shape of tonight's sample) and `tested`, plus a sensor test covering a test, a reboot and
   another test, with one login. `npm test`: 36 pass.
 - **Ideas**: unchanged. For "Speed test age" (#4), note that `speedtest_lastrun` 0 is the "never/since reboot" value.
+
+## 2026-11-02
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`): **newer packages are on npm: Homebridge 2.5.0 and
+  `@homebridge/hap-nodejs` 2.3.0.** Installed versions are unchanged (2.4.0 / 2.2.2). Nothing local describes
+  what they add, so check their changelogs and `.d.ts` files once they're installed. Until then, build only on 2.4.0 /
+  2.2.2. Console unchanged: UniFi OS 5.1.34, Network 10.6.109 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-02): only values changed. `wan.status` `"ok"`,
+  `www.latency` 2, `drops` 1, a fresh speed test (`speedtest_lastrun` 1793536632) gave `xput_down` 914 / `xput_up` 956.
+  `num_user` 50 + 13 (`wan.num_sta` 63), every device connected. `www.uptime` 244873, so no reboot since the
+  2026-10-30 one. `last_wan_status` is still just `WAN` online. `vpn.status` is still `"error"` with one inactive
+  tunnel. `gw_system-stats` `cpu`/`mem` are still redacted. Integration API still 401.
+- **Code**: the 2026-10-30 speed-test-after-reboot fix is merged (v1.0.14). `npm test` passes (36 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data, and the ranked ideas are blocked on the same
+  things as before.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-10-29. New, for when it's installed: review Homebridge 2.5 / HAP-NodeJS 2.3 for new services or
+  characteristics.
+
+## 2026-11-03
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): unchanged since 2026-11-02. Homebridge
+  2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS
+  5.1.34, Network 10.6.109 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, `stat/health`, `stat/sysinfo`): only values changed. `wan.status` `"ok"`,
+  `www.latency` 12, `drops` 1, a new speed test (`speedtest_lastrun` 1793623003) gave `xput_down` 926 / `xput_up` 953.
+  `num_user` 49 + 13 (`wan.num_sta` 62), every device connected. `www.uptime` 331356 is about one day more than last
+  night, so no reboot. `uptime_stats` still lists only `WAN`. `vpn.status` is still `"error"` with one inactive tunnel,
+  and `gw_system-stats` `cpu`/`mem` are still redacted strings. `stat/device` wasn't re-checked tonight.
+- **Code** (`src/platform.ts`, `src/unifiClient.ts`): unchanged; the 2026-09-28 fault flag still isn't merged.
+  `npm run build` and `npm test` pass (36 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data, and the same blockers remain.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-02.
+
+## 2026-11-04
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): unchanged since 2026-11-02. Homebridge
+  2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS
+  5.1.34, Network 10.6.109 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, `stat/health`, `stat/device`): mostly only values changed. `wan.status`
+  `"ok"`, `www.latency` 12, a new speed test (`speedtest_lastrun` 1793709404) gave `xput_down` 912 / `xput_up` 936.
+  `num_user` 48 + 13 (`wan.num_sta` 61), every device connected. `last_wan_status` is still just `WAN` online.
+  `vpn.status` is still `"error"` with one inactive tunnel, and `gw_system-stats` `cpu`/`mem` are still redacted strings.
+- **`www.uptime` reset on its own, and `drops` went up**: `www.uptime` is 71938 (it was 331356 last night, so about
+  417750 was expected), while `uptime_stats.WAN.uptime` 417754 and `stat/sysinfo` `uptime` 417847 kept counting. `drops`
+  went from 1 to 2, so there was probably a short internet drop about 20 h before the sample (around 2026-11-03 13:35Z).
+  `stat/device` has `stat.gw.wan-uptime` 417622 and no `wan-downtime` key, so the gateway's own WAN counters don't show
+  it. This hints that `www.uptime` may mean "time since the last drop", but it's one data point, and on 2026-10-08 and
+  2026-10-29 it reset alongside `uptime_stats` for other reasons, so the 2026-10-08 rejection stands.
+- **Code**: `src/` unchanged; the 2026-09-28 fault flag still isn't merged. `npm test` passes (36 tests).
+
+### Built
+- No source changes. WAN Status polls every 5 s, but whether it caught this drop can't be told from one nightly sample.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-02. To watch: whether `www.uptime` resets again exactly when `www.drops` goes up. If it keeps
+  matching, `www.drops` could back an "internet drops" count sensor from `stat/health` with no extra request.
+
+## 2026-11-05
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): unchanged since 2026-11-02. Homebridge
+  2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS
+  5.1.34, Network 10.6.109 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, `stat/health`, `stat/sysinfo`): only values changed. `wan.status` `"ok"`,
+  `www.latency` 2, a new speed test (`speedtest_lastrun` 1793795806) gave `xput_down` 940 / `xput_up` 947. `num_user`
+  48 + 13 (`wan.num_sta` 61), every device connected. `uptime_stats` still lists only `WAN`. `vpn.status` is still
+  `"error"` with one inactive tunnel, and `gw_system-stats` `cpu`/`mem` are still redacted strings. `stat/device` wasn't
+  re-checked tonight.
+- **`www.uptime` / `drops` follow-up**: `drops` stayed at 2 and `www.uptime` 158280 is about one day more than last
+  night (71938), so there was no new reset. `uptime_stats.WAN.uptime` 504077 also kept counting. That fits the
+  "resets on a drop" idea but adds no new matching event, so it's still one data point.
+- **Code**: `src/` unchanged; the 2026-09-28 fault flag still isn't merged. `npm run build` and `npm test` pass
+  (36 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data, and the same blockers remain.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-04.
+
+## 2026-11-06
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `stat/health` `wan.gw_version` 5.1.35.34107): **UniFi OS updated to
+  5.1.35** (was 5.1.34). Network 10.6.109 (`stat/sysinfo` `update_available` false), Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 installed (2.5.0 / 2.3.0 on npm, still not reviewable locally) are unchanged.
+- **UniFi data** (`.unifi-samples/unifi.json`, `stat/health`): the gateway rebooted for the update about 23 h before the
+  sample (`www.uptime` 83929, `uptime_stats.WAN.uptime` 83910). Every field the plugin reads is still present with the
+  same type: `wan.status` `"ok"`, `www.latency` 12, `num_user` 49 + 13, `num_guest` 0, `num_disconnected` 0. A
+  speed test has run since the reboot (`speedtest_lastrun` 1793882195, `xput_down` 906 / `xput_up` 944), so the
+  2026-10-30 reboot fix didn't need to step in. `uptime_stats` still lists only `WAN`. `vpn.status` is still `"error"`
+  with one inactive tunnel, and `gw_system-stats` `cpu`/`mem` are still redacted strings.
+- **`www.drops` went from 2 to 1 across the reboot.** So it's a counter that resets when the gateway reboots, not a
+  lasting total. An "internet drops" sensor (2026-11-04 idea) would show a count since the last reboot, which makes it
+  less useful. Keep watching before building it.
+- **Code**: `src/` unchanged; the 2026-09-28 fault flag still isn't merged. `npm run build` and `npm test` pass
+  (37 tests).
+
+### Built
+- No source changes. The OS update didn't affect anything the plugin reads.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-04. Note on the "internet drops" idea: `www.drops` resets on reboot.
+
+## 2026-11-07
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): unchanged since 2026-11-06. Homebridge
+  2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS
+  5.1.35 (`wan.gw_version` 5.1.35.34107), Network 10.6.109 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, `stat/health`): only values changed. `wan.status` `"ok"`, `www.latency` 2,
+  a new speed test (`speedtest_lastrun` 1793968605) gave `xput_down` 889 / `xput_up` 938. `num_user` 49 + 13
+  (`wan.num_sta` 62), every device connected. `uptime_stats` still lists only `WAN` (availability 100). `vpn.status` is
+  still `"error"` with one inactive tunnel, and `gw_system-stats` `cpu`/`mem` are still redacted strings.
+- **`www.uptime` / `drops` follow-up**: `www.uptime` 170279 is about one day more than last night (83929) and `drops`
+  stayed at 1, so there was no drop and no reset. Nothing new for the "internet drops" idea.
+- **Code**: `src/` unchanged; the 2026-09-28 fault flag still isn't merged. `npm run build` and `npm test` pass
+  (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data, and the same blockers remain.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-06.
+
+## 2026-11-08
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): unchanged since 2026-11-06. Homebridge
+  2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS
+  5.1.35 (`wan.gw_version` 5.1.35.34107), Network 10.6.109 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-08, `stat/health`, `stat/device`): only values changed.
+  `wan.status` `"ok"`, `www.latency` 12, a new speed test (`speedtest_lastrun` 1794055014) gave `xput_down` 899 /
+  `xput_up` 962. `num_user` 47 + 13 (`wan.num_sta` 60), every device connected. `uptime_stats` availability 100.
+  `last_wan_status` is still just `WAN` online. `vpn.status` is still `"error"`. Integration API still 401.
+- **`www.uptime` / `drops` follow-up**: `www.uptime` 256873 is about one day more than last night (170279) and `drops`
+  stayed at 1, so no drop and no reset. Nothing new for the "internet drops" idea.
+- **Code**: `src/` unchanged; the 2026-09-28 fault flag still isn't merged. `npm run build` and `npm test` pass
+  (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data, and the same blockers remain.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-06.
+
+## 2026-11-09
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`): unchanged since 2026-11-06. Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 5.1.35,
+  Network 10.6.109 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-09T09:30Z, `stat/health`, `stat/sysinfo`): every field
+  the plugin reads is unchanged in type. `wan.status` `"ok"`, `www.latency` 2, a new speed test (`speedtest_lastrun`
+  1794141430) gave `xput_down` 921 / `xput_up` 961. `num_user` 48 + 13 (`wan.num_sta` 61), every device connected.
+  `uptime_stats` still lists only `WAN` (availability 100). `vpn.status` is still `"error"` with one inactive tunnel, and
+  `gw_system-stats` `cpu`/`mem` are still redacted strings. `stat/device` wasn't re-checked tonight.
+- **`www.uptime` / `drops` follow-up: a second match.** `drops` went from 1 to 2 and `www.uptime` is 35317 (about 343270
+  was expected), so it reset about 9.8 h before the sample (around 2026-11-08 23:42Z). `uptime_stats.WAN.uptime` 343049
+  and `stat/sysinfo` `uptime` 343138 kept counting, so the gateway didn't reboot. Together with 2026-11-04, that's two
+  drops where `www.uptime` restarted without a reboot, so it does look like "time since the last internet drop". It
+  also resets on a reboot (2026-10-30, 2026-11-06), and `www.drops` does too.
+- **Code**: `src/platform.ts` and `src/unifiClient.ts` have no `faultWhenUnreachable`, so the 2026-09-28 fault flag still
+  isn't merged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. The new finding doesn't justify a sensor yet (see ideas), and the other ranked ideas are blocked on
+  the same owner decisions and unconfirmed data formats.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-06, with one update to the "internet drops" idea: the `www.uptime` link is now better supported,
+  but both fields are still reset by reboots. A count that returns to a lower number after every OS update is a poor
+  automation trigger, and a tile showing "hours since last drop" would be a LightSensor that changes constantly. The most
+  useful form would be a short-lived alert when `www.drops` rises between polls, ignoring decreases. Build it only if the
+  owner wants drop alerts, and first compare it against what WAN Status already catches.
+
+## 2026-11-10
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): unchanged since 2026-11-06. Homebridge
+  2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS
+  5.1.35, Network 10.6.109 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-10T09:30Z, `stat/health`, `stat/sysinfo`): only values
+  changed. `wan.status` `"ok"`, `www.latency` 2, a new speed test (`speedtest_lastrun` 1794227822) gave `xput_down` 903 /
+  `xput_up` 951. `num_user` 47 + 13 (`wan.num_sta` 60), every device connected. `uptime_stats` still lists only `WAN`
+  (availability 100). `vpn.status` is still `"error"` with one inactive tunnel, and `gw_system-stats` `cpu`/`mem` are
+  still redacted strings. The gateway entry in `stat/device` wasn't re-checked tonight.
+- **`www.uptime` / `drops` follow-up**: `www.uptime` 121783 is about one day more than last night (35317) and `drops`
+  stayed at 2, so no drop and no reset. `stat/sysinfo` `uptime` 429553 kept counting, so no reboot either.
+- **Code**: `src/platform.ts` still has no `faultWhenUnreachable`, so the 2026-09-28 fault flag still isn't merged.
+  `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data, and the same blockers remain.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-09.
+
+## 2026-11-11
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): unchanged since 2026-11-06. Homebridge
+  2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS
+  5.1.35 (`5.1.35.34107`), Network 10.6.109 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-11T09:33Z, `stat/health`, `stat/sysinfo`, `stat/device`):
+  only values changed. `wan.status` `"ok"`, `www.latency` 12, a new speed test (`speedtest_lastrun` 1794314222) gave
+  `xput_down` 910 / `xput_up` 948. `num_user` 47 + 13, `num_guest` 0, every device connected. `last_wan_status` is still
+  just `WAN` online (no `wan2`). `vpn.status` is still `"error"`, `gw_system-stats` `cpu`/`mem` are still redacted
+  strings, and the Integration API still returns 401.
+- **`www.uptime` / `drops` follow-up**: `www.uptime` 208250 is about one day more than last night (121783) and `drops`
+  stayed at 2, so no drop and no reset. `stat/sysinfo` `uptime` 516117 kept counting, so no reboot either.
+- **Code**: `src/platform.ts` still has no `faultWhenUnreachable`, so the 2026-09-28 fault flag still isn't merged.
+  `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data, and the same blockers remain.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-09.
+
+## 2026-11-12
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `stat/sysinfo`, `stat/health` `wan.gw_version` 6.0.17.36539): **this is a
+  major console update. UniFi OS went to 6.0.17 (was 5.1.35) and Network to 11.0.99 (`previous_version` 10.6.109).**
+  Homebridge 2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are still the installed versions (2.5.0 / 2.3.0 on npm, still not
+  reviewable locally). The gateway rebooted for the update about 22 h before the sample (`stat/sysinfo` `uptime` 80918,
+  `www.uptime` 80692, `uptime_stats.WAN.uptime` 80050).
+- **Everything the plugin reads in `stat/health` came through the update unchanged** (`.unifi-samples/unifi.json`):
+  `wan.status` `"ok"`, `wan` `rx_bytes-r`/`tx_bytes-r` are numbers, `www.latency` 2, a test has run since the reboot
+  (`speedtest_lastrun` 1794400636, `xput_down` 898 / `xput_up` 950), `num_user` 47 + 13, `num_guest` 0, and
+  `num_disconnected` is still present on `wlan`/`lan`/`wan`. The endpoint paths and login flow are unchanged. So
+  Network 11 needs no code change. `www.drops` went back to 1 after the reboot, which matches 2026-11-06.
+  `last_wan_status` is still just `WAN` online. `vpn.status` is still `"error"`, `gw_system-stats` `cpu`/`mem` are
+  still redacted strings, and the Integration API still returns 401.
+- **One access point has been offline since the update** (`stat/health` `wlan.status` `"warning"`,
+  `wlan.num_disconnected` 1; `stat/device` `uap` with firmware 6.7.57.15670, `state` 10, `start_disconnected_millis`
+  1794401712307, about 2026-11-11 11:35Z, minutes after the gateway rebooted). The other two APs run 6.8.2 and are in
+  `state` 1. This is a problem on the owner's network, not in the plugin: the plugin reports it correctly. The "UniFi
+  Devices" sensor (`showDeviceStatus`, off by default) would show "open", and WAN Status still reads `wan.status`
+  only, so it stays online. The owner may want to check that AP in the UniFi app.
+- **Code**: `src/` unchanged, and `faultWhenUnreachable` still isn't in `src/`. `npm run build` and `npm test` pass
+  (37 tests).
+
+### Built
+- No source changes. The major UniFi update didn't affect anything the plugin reads, and the offline AP is a network
+  issue that the existing sensor already reports.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-09. Note: `stat/device` `state` values other than 1 (here 10) are the per-device detail
+  behind `num_disconnected`. If the owner ever wants to know *which* device is offline, that's where to look, but it
+  would mean polling the large `stat/device` response, so don't build it without asking.
+
+## 2026-11-13
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): unchanged since 2026-11-12. Homebridge
+  2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS
+  6.0.17 (`wan.gw_version` 6.0.17.36539), Network 11.0.99.
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-13T09:33Z, `stat/health`): every field the plugin reads
+  is still present with the same type. `wan.status` `"ok"`, `www.latency` 12, a new speed test (`speedtest_lastrun`
+  1794486998) gave `xput_down` 914 / `xput_up` 951. `num_user` 46 + 13, `num_guest` 0. `www.uptime` 167235 is about one
+  day more than last night and `drops` stayed at 1, so no drop and no reboot. `vpn.status` is still `"error"`,
+  `gw_system-stats` `cpu`/`mem` are still redacted strings.
+- **The offline AP from 2026-11-12 is now factory-reset and waiting for adoption.** In `stat/health`, `wlan` now shows
+  `num_ap` 2, `num_adopted` 2, `num_disconnected` 0, `num_pending` 1 and `status` `"ok"`. Its `stat/device` entry
+  (firmware 6.7.57.15670) has `adopted: false`, `default: true`, `state` 2 and `startup_timestamp` 1794488147 (about
+  2026-11-12 13:35Z). So the "UniFi Devices" sensor has gone back to closed even though that AP still isn't working.
+  This is what the sensor is documented to do: it counts adopted devices only, and counting `num_pending` was rejected
+  on 2026-09-26 (unadopted devices would cause false alarms). Not changed. **Owner action:** re-adopt that AP in the
+  UniFi app. It may also need the 6.8.x firmware the other two APs run.
+- **New in Network 11** (`stat/health` `wan.uptime_stats.WAN.alerting_monitors`): a list of the monitors (icmp/dns)
+  with `availability`, `latency_average` and a `health` string (all `"good"` tonight). It's next to the existing
+  `monitors` list. Only one value (`"good"`) has been seen so far, so it isn't safe to build on yet.
+- **Code**: `src/` unchanged, and `faultWhenUnreachable` still isn't in `src/`. `npm run build` and `npm test` pass
+  (37 tests).
+
+### Built
+- No source changes. The AP change is a network issue and the sensor behaves as designed. The new `alerting_monitors`
+  field needs more samples first.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-09. Watch `alerting_monitors[].health` for values other than `"good"`. If it changes during
+  real outages, it could later make WAN Status more accurate without any extra request.
+
+## 2026-11-14
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): unchanged since 2026-11-12. Homebridge
+  2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS
+  6.0.17 (`console_display_version`), Network 11.0.99 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-14T09:30Z, `stat/health`): every field the plugin reads
+  is still present with the same type. `wan.status` `"ok"`, `www.latency` 12, a new speed test (`speedtest_lastrun`
+  1794573397) gave `xput_down` 923 / `xput_up` 949. `num_user` 45 + 5, `num_guest` 0. `vpn.status` is still `"error"`,
+  `gw_system-stats` `cpu`/`mem` are still redacted strings, `last_wan_status` is still just `WAN` online, and the
+  Integration API still returns 401.
+- **The unadopted AP from 2026-11-12/13 is gone.** `wlan` now shows `num_ap` 2, `num_adopted` 2, `num_pending` 0, and
+  `stat/device` has 4 entries (2 `uap` on 6.8.2.15592, `usw` 7.5.15.17146, `udm` 6.0.17.36539); the 6.7.57 AP isn't
+  listed. It looks like the owner removed it, so the earlier "owner action" note no longer applies.
+- **Another internet drop, and this time `uptime_stats` reset too.** `www.drops` went from 1 to 3, `www.uptime` is 20233
+  and `uptime_stats.WAN.uptime` 20217 (`time_period` 20167), so both restarted about 5.6 h before the sample (around
+  2026-11-14 03:53Z). `stat/sysinfo` `uptime` 253596 kept counting (about one day more than last night), so there was
+  no reboot. On 2026-11-04 and 2026-11-09 `uptime_stats` kept counting through a drop, so it seems to reset only on some
+  outages (perhaps longer ones). `uptime_stats.WAN.availability` is still 100 and every `alerting_monitors[].health` is
+  still `"good"`. So the new Network 11 health field gave no warning about this drop, at least not by sample time.
+  `monitors` now lists 4 targets and `alerting_monitors` 3.
+- **Code**: `src/` unchanged; `faultWhenUnreachable` still isn't in `src/`. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. The drop is a third data point for the "internet drops" idea, but `drops` still resets on reboot
+  and the owner hasn't said they want drop alerts. The AP change needs nothing from the plugin.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-09. On `alerting_monitors[].health`: it was still `"good"` about 5.6 h after a real drop, so it
+  doesn't record past outages. Only a sample taken during an outage would show whether it's useful to WAN Status.
+
+## 2026-11-15
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/homebridge/package.json`,
+  `node_modules/@homebridge/hap-nodejs/package.json`): unchanged since 2026-11-12. Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17,
+  Network 11.0.99 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-15T09:32Z, `stat/health`, `stat/sysinfo`): only values
+  changed. `wan.status` `"ok"`, `www.latency` 12, a new speed test (`speedtest_lastrun` 1794659805) gave `xput_down` 892 /
+  `xput_up` 952. `num_user` 46 + 5 (`wan.num_sta` 51), `num_guest` 0, every device connected (2 APs, 2 switches,
+  1 gateway). `vpn.status` is still `"error"` with one inactive tunnel, and `gw_system-stats` `cpu`/`mem` are still
+  redacted strings. Every `alerting_monitors[].health` is still `"good"`.
+- **`www.uptime` / `drops` follow-up**: `www.uptime` 106697 is about one day more than last night (20233) and `drops`
+  stayed at 3. `uptime_stats.WAN.uptime` 106669 (`time_period` back to 86400) and `stat/sysinfo` `uptime` 340087 kept
+  counting, so there was no new drop and no reboot.
+- **Code**: `src/` unchanged; `config.schema.json` still has no `faultWhenUnreachable`, so the 2026-09-28 fault flag
+  still isn't merged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data, and the same blockers remain.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-09.
+
+### Second run, 2026-11-15 (newer sample, `generated` 18:05Z)
+- **Findings** (`.unifi-samples/unifi.json`, `stat/health`, `stat/sysinfo`, `stat/device`; `versions.json` unchanged):
+  - **The gateway rebooted** about 50 min before the sample, with no version change (`udm` `startup_timestamp`
+    1794762825, about 17:13Z; `stat/sysinfo` `uptime` 3081; `www.uptime` 2480). `www` again reports `xput_down`/`xput_up`
+    0 with `speedtest_lastrun` 0, which is the 2026-10-30 case: the reboot fix keeps the Speed Test sensors at their last
+    value. `www.drops` reset to 1 (as on 2026-11-06/12). `wan.status` `"ok"`, `www.latency` 2, `num_user` 44 + 12.
+    Every `alerting_monitors[].health` is `"good"`.
+  - **Device changes**: a third switch was adopted (`usw` 7.2.123.16565, `adopted` true, `state` 1, `uptime` 512), so
+    `lan.num_sw` is 3. The old 6.7.57.15670 AP is back as unadopted (`adopted` false, `state` 2), so `wlan.num_pending`
+    is 1 again. Every adopted device is connected (`num_disconnected` 0), so "UniFi Devices" stays closed. That's the
+    documented behaviour (pending devices aren't counted; see the 2026-09-26 rejection).
+  - **Code**: I checked `src/unifiClient.ts` again for how it handles reboots. A session that expires gets one re-login
+    and one retry (401/403), and the login backoff is unchanged, so a reboot doesn't cause repeated logins.
+    `npm run build` and `npm test` pass (37 tests).
+- **Built**: no source changes. The reboot is handled by existing fixes, and the device changes are on the owner's
+  network.
+- **Ideas**: unchanged from 2026-11-09.
+
+### Third run, 2026-11-15 (sample `generated` 2026-11-16T00:06Z)
+- **Findings** (`.unifi-samples/unifi.json` `stat/health`, `stat/sysinfo`; `.unifi-samples/versions.json` unchanged):
+  - Same boot as the second run (`stat/sysinfo` `uptime` 24743, so the reboot was at about 17:14Z). There was no new
+    drop or reboot: `www.drops` is still 1, and `www.uptime` 24206 and `uptime_stats.WAN.uptime` 24181 kept counting.
+  - **No speed test has run in the ~7 h since the reboot** (`xput_down`/`xput_up` 0, `speedtest_lastrun` 0). The
+    `speedtest_lastrun === 0` check in `src/unifiClient.ts:190-199` still turns these into null, so the Speed Test
+    sensors keep their last value. Not a plugin problem.
+  - Devices: `lan.num_sw` 4 and `num_adopted` 4 (one more switch), `wlan.num_pending` is still 1 (the unadopted AP),
+    and `num_disconnected` is 0 everywhere. `wan.status` `"ok"`, `www.latency` 12, every `alerting_monitors[].health`
+    is `"good"`, and `vpn.status` is still `"error"`.
+  - `npm run build` and `npm test` pass (37 tests).
+- **Built**: no source changes.
+- **Ideas**: unchanged from 2026-11-09.
+
+## 2026-11-16
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`): unchanged since 2026-11-12. Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17,
+  Network 11.0.99 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-16T09:33Z, `stat/health`, `stat/sysinfo`): every field
+  the plugin reads is still present with the same type. `wan.status` `"ok"`, `www.latency` 13, a speed test has run
+  since the 2026-11-15 reboot (`speedtest_lastrun` 1794801471, `xput_down` 902 / `xput_up` 960), so the Speed Test
+  sensors have fresh values again. `num_user` 47 + 12, `num_guest` 0.
+- **The VPN tunnel is gone.** `vpn.status` is now `"ok"` (it was `"error"` from 2026-09-24 on) and
+  `site_to_site_enabled` is `false`, with no `site_to_site_num_*` keys. The owner seems to have removed the inactive
+  tunnel. The plugin doesn't read `vpn`, so nothing changes.
+- **Devices**: the unadopted AP was adopted. `wlan` shows `num_ap` 3, `num_adopted` 3, `num_pending` 0, and `lan`
+  shows `num_sw` 4. `num_disconnected` is 0 everywhere, so "UniFi Devices" stays closed.
+- **`uptime_stats` reset again with no drop or reboot.** `uptime_stats.WAN.uptime` is 28465 (`time_period` 28572), so
+  it restarted around 01:39Z. But `www.uptime` 58158 kept counting from the 2026-11-15 reboot, `www.drops` is still 1,
+  and `stat/sysinfo` `uptime` 58760 kept counting. This is more evidence that `uptime_stats` resets for reasons that
+  have nothing to do with outages (see the 2026-10-08/10-29 rejections). Every `alerting_monitors[].health` is still
+  `"good"`.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages, and tonight's changes are on the owner's network, not in
+  anything the plugin reads.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-09, with one change: **VPN site-to-site tunnel status is parked**. The owner no longer has a
+  tunnel (`site_to_site_enabled` false). Bring it back if a tunnel shows up again.
+
+### Second run, 2026-11-16 (sample `generated` 21:51Z)
+- **Findings** (`.unifi-samples/unifi.json` `stat/health`, `stat/sysinfo`; `.unifi-samples/versions.json` unchanged):
+  only values changed. `wan.status` `"ok"`, `www.latency` 2, a new speed test (`speedtest_lastrun` 1794832650) gave
+  `xput_down` 930 / `xput_up` 937. `num_user` 45 + 12, `num_guest` 0, `num_disconnected`/`num_pending` 0 everywhere.
+  `www.uptime` 102477 (about 12.3 h more than the morning sample) and `drops` still 1, `stat/sysinfo` `uptime` 103024,
+  so no drop and no reboot. `uptime_stats.WAN.uptime` 72734 kept counting. `vpn.status` `"ok"`,
+  `site_to_site_enabled` false. Every `alerting_monitors[].health` is `"good"`. Integration API still 401.
+  `npm run build` and `npm test` pass (37 tests).
+- **Built**: no source changes.
+- **Ideas**: unchanged.
+
+## 2026-11-17
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/homebridge/package.json`,
+  `node_modules/@homebridge/hap-nodejs/package.json`): unchanged since 2026-11-12. Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17,
+  Network 11.0.99 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-17T09:35Z, `stat/health`): every field the plugin reads
+  is still present with the same type. `wan.status` `"ok"`, `www.latency` 12, `num_user` 47 + 12, `num_guest` 0,
+  `num_disconnected`/`num_pending` 0 everywhere (3 APs, 4 switches, 1 gateway). Every `alerting_monitors[].health` is
+  `"good"`. No new speed test since last night's second sample (`speedtest_lastrun` still 1794832650, `xput_down` 930 /
+  `xput_up` 937); that's about 12 h old, which is within UniFi's daily schedule.
+- **Another internet drop, no reboot.** `www.drops` went from 1 to 2, `www.uptime` is 41958 and `uptime_stats.WAN.uptime`
+  41576 (`time_period` 41672), so both restarted about 11.6 h before the sample (around 2026-11-16 21:56Z, just after last
+  night's second sample). `stat/sysinfo` `uptime` 145264 kept counting. That's the fourth drop (2026-11-04, 11-09, 11-14,
+  tonight) where `www.uptime` restarted without a reboot. `alerting_monitors[].health` again shows nothing afterwards.
+- **`vpn` subsystem** now reports only `status` `"unknown"` (no `site_to_site_enabled` key). The plugin doesn't read
+  `vpn`, so nothing is affected; it fits the tunnel having been removed (2026-11-16).
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. The drop is another data point for the "internet drops" idea, but `drops` still resets on reboot
+  and the owner hasn't asked for drop alerts.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16.
+
+### Second run, 2026-11-17 (sample `generated` 17:39Z)
+- **Findings** (`.unifi-samples/unifi.json` `stat/health`, `stat/sysinfo`; `.unifi-samples/versions.json` unchanged):
+  - **The gateway rebooted** about 3 min before the sample, with no version change (`stat/sysinfo` `uptime` 182,
+    `version` 11.0.99, `console_display_version` 6.0.17; `www.uptime` 60, `uptime_stats.WAN.uptime` 81). `www` again
+    reports `xput_down`/`xput_up` 0 with `speedtest_lastrun` 0 and `speedtest_ping` 0. This is the 2026-10-30 case again, and
+    the check in `src/unifiClient.ts:190-192` still makes the Speed Test sensors keep their last value. `www.drops`
+    reset to 1, as after earlier reboots. That's the third reboot in five weeks (10-29, 11-15, tonight), which is
+    another reason the "internet drops" idea can't rely on `drops`.
+  - Otherwise only values changed: `wan.status` `"ok"`, `www.latency` 3, `num_user` 40 + 13, `num_guest` 0,
+    `num_disconnected`/`num_pending` 0 everywhere (3 APs, 4 switches), every `alerting_monitors[].health` `"good"`,
+    `vpn.status` `"unknown"`, and the Integration API still returns 401.
+  - `npm run build` and `npm test` pass (37 tests).
+- **Built**: no source changes. Existing fixes already handle the reboot.
+- **Ideas**: unchanged.
+
+## 2026-11-18
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/homebridge/package.json`,
+  `node_modules/@homebridge/hap-nodejs/package.json`): unchanged since 2026-11-12. Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17,
+  Network 11.0.99 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-18T09:34Z, `stat/health`, `stat/sysinfo`): same boot as
+  last night's second run (`stat/sysinfo` `uptime` 57442, so the reboot was about 17:37Z), with no new drop or reboot
+  (`www.drops` still 1; `www.uptime` 57355 and `uptime_stats.WAN.uptime` 57358 kept counting).
+  - **No speed test has run in the ~16 h since that reboot** (`xput_down`/`xput_up` 0, `speedtest_lastrun` 0). The
+    2026-10-30 check still keeps the Speed Test sensors at their last value. After the 2026-11-15 reboot a test ran
+    within a day, so this is probably UniFi's daily schedule, not a plugin issue.
+  - Otherwise only values changed: `wan.status` `"ok"`, `www.latency` 2, `num_user` 46 + 13, `num_guest` 0,
+    `num_disconnected`/`num_pending` 0 everywhere (3 APs, 4 switches, 1 gateway), every `alerting_monitors[].health`
+    `"good"`, `vpn.status` `"unknown"`, and the Integration API still returns 401.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16. If tomorrow's sample still shows `speedtest_lastrun` 0 (more than 24 h after the reboot),
+  note it for the owner. The scheduled speed test might have stopped running after the reboot.
+
+## 2026-11-19
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/homebridge/package.json`,
+  `node_modules/@homebridge/hap-nodejs/package.json`): unchanged since 2026-11-12. Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17,
+  Network 11.0.99 (`stat/sysinfo` `update_available` false).
+- **The speed test is running again** (`.unifi-samples/unifi.json`, generated 2026-11-19T09:35Z, `stat/health` `www`):
+  `speedtest_lastrun` 1795057092 (about 03:00Z, ~33 h after the 2026-11-17 reboot) with `xput_down` 844 / `xput_up` 960.
+  So yesterday's follow-up isn't needed: the Speed Test sensors have fresh values, and UniFi's schedule just skipped a
+  day after the reboot. The 2026-10-30 reboot check kept the last values in the meantime, as designed.
+- Otherwise only values changed: `wan.status` `"ok"`, `www.latency` 12, `num_user` 47 + 13 (`wan.num_sta` 60),
+  `num_guest` 0, `num_disconnected`/`num_pending` 0 everywhere (3 APs, 4 switches, 1 gateway). `www.uptime` 143761,
+  `uptime_stats.WAN.uptime` 143781 and `stat/sysinfo` `uptime` 143903 are all about one day more than last night, and
+  `www.drops` is still 1, so there was no drop and no reboot. Every `alerting_monitors[].health` is `"good"` and
+  `vpn.status` is `"unknown"`.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16.
+
+## 2026-11-20
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/homebridge/package.json`,
+  `node_modules/@homebridge/hap-nodejs/package.json`): unchanged since 2026-11-12. Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17,
+  Network 11.0.99 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-20T09:33Z, `stat/health`, `stat/sysinfo`): only values
+  changed. `wan.status` `"ok"`, `www.latency` 12, a new speed test (`speedtest_lastrun` 1795091823) gave `xput_down` 907 /
+  `xput_up` 958. `num_user` 47 + 13 (`wan.num_sta` 60), `num_guest` 0, `num_disconnected`/`num_pending` 0 everywhere.
+  `www.uptime` 230058, `uptime_stats.WAN.uptime` 230089 and `stat/sysinfo` `uptime` 230179 are all about one day more
+  than last night, and `www.drops` is still 1, so no drop and no reboot. Every `alerting_monitors[].health` is `"good"`,
+  `vpn.status` `"unknown"`, and the Integration API still returns 401. In `stat/device`, two switches now report firmware
+  7.5.15.17146; the plugin doesn't read device firmware, so nothing is affected.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16.
+
+## 2026-11-21
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`): unchanged since 2026-11-12. Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17,
+  Network 11.0.99 (`stat/sysinfo` `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-21T09:32Z, `stat/health`, `stat/sysinfo`,
+  `stat/device`): only values changed. `wan.status` `"ok"`, `www.latency` 13, a new speed test (`speedtest_lastrun`
+  1795178255) gave `xput_down` 926 / `xput_up` 948. `num_user` 48 + 13 (`wan.num_sta` 61), `num_guest` 0,
+  `num_disconnected`/`num_pending` 0 everywhere (3 APs, 4 switches). `www.uptime` 316399, `uptime_stats.WAN.uptime`
+  316404 and `stat/sysinfo` `uptime` 316550 are all about one day more than last night, and `www.drops` is still 1, so
+  no drop and no reboot. Every `alerting_monitors[].health` is `"good"`, `vpn.status` `"unknown"`, and the Integration
+  API still returns 401.
+- **Devices** (`stat/device`): the 6.7.57.15670 AP is listed again, now `adopted` true and `state` 1, so the owner
+  appears to have re-adopted it. One 7.5.15 switch has `uptime` 34643 (it restarted about 9.6 h before the sample).
+  Neither affects anything the plugin reads, and "UniFi Devices" stays closed.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16.
+
+## 2026-11-22
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/homebridge/package.json`,
+  `node_modules/@homebridge/hap-nodejs/package.json`, `stat/sysinfo`): **Network app updated to 11.0.103** (was
+  11.0.99; `previous_version` still reads 10.6.109). UniFi OS 6.0.17 (`wan.gw_version` 6.0.17.36539) is unchanged.
+  Homebridge 2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally).
+- **The update needs no code change** (`.unifi-samples/unifi.json`, generated 2026-11-22T09:31Z, `stat/health`): every
+  field the plugin reads is present with the same type. `wan.status` `"ok"`, `wan` `rx_bytes-r`/`tx_bytes-r` are numbers,
+  `www.latency` 2, a new speed test (`speedtest_lastrun` 1795264596) gave `xput_down` 927 / `xput_up` 955, `num_user`
+  43 + 13 (`wan.num_sta` 56), `num_guest` 0, `num_disconnected`/`num_pending` 0 everywhere (3 APs, 4 switches, 1 gateway).
+- The update didn't reboot the gateway or restart the WAN counters: `stat/sysinfo` `uptime` 402881, `www.uptime` 402741 and
+  `uptime_stats.WAN.uptime` 402754 are all about one day more than last night, and `www.drops` is still 1. Every
+  `alerting_monitors[].health` is `"good"`, and `vpn.status` is `"unknown"`.
+- **Code**: not re-verified tonight. Shell commands were blocked in this run, so I couldn't run `npm run build` or
+  `npm test`. No source files were touched, so the 37 tests from 2026-11-21 should still apply.
+
+### Built
+- No source changes. The Network 11.0.103 point release didn't change anything the plugin reads.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16.
+
+## 2026-11-23
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `stat/sysinfo` `version`): **Network app is now 11.0.104** (was
+  11.0.103 last night). UniFi OS 6.0.17 (`wan.gw_version` 6.0.17.36539) is unchanged, and so are Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2. Newer versions (2.5.0 / 2.3.0) are on npm but still can't be reviewed locally.
+- **The update needs no code change** (`.unifi-samples/unifi.json`, generated 2026-11-23T09:31Z, `stat/health`): every
+  field the plugin reads is present with the same type. `wan.status` is `"ok"`, `www.latency` is 13, and there is a new
+  speed test (`speedtest_lastrun` 1795351026) with `xput_down` 912 / `xput_up` 960. `num_user` is 44 + 13 (`wan.num_sta`
+  57), `num_guest` is 0, and `num_disconnected`/`num_pending` are 0 everywhere (3 APs, 4 switches, 1 gateway).
+- **No reboot and no drop**: `stat/sysinfo` `uptime` (489294), `www.uptime` (489147) and `uptime_stats.WAN.uptime`
+  (489193) are each about one day higher than last night, and `www.drops` is still 1. Every
+  `alerting_monitors[].health` is `"good"`, and `vpn.status` is `"unknown"`.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests), which confirms last night's unverified run.
+
+### Built
+- No source changes. Nothing new in the installed packages, and the point release didn't change anything the plugin
+  reads.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16.
+
+## 2026-11-24
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/homebridge/package.json`,
+  `node_modules/@homebridge/hap-nodejs/package.json`, `stat/sysinfo`): unchanged since last night. Homebridge 2.4.0 and
+  `@homebridge/hap-nodejs` 2.2.2 are installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17,
+  Network 11.0.104.
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-24T09:32Z, `stat/health`): only values changed.
+  `wan.status` `"ok"`, `www.latency` 2, a new speed test (`speedtest_lastrun` 1795437431) gave `xput_down` 940 /
+  `xput_up` 957. `num_user` 43 + 13, `num_guest` 0, `num_disconnected`/`num_pending` 0 everywhere. Every
+  `alerting_monitors[].health` is `"good"` (availability 100), `vpn.status` `"unknown"`, Integration API still 401.
+- **No reboot and no drop**: `www.uptime` 575616 and `uptime_stats.WAN.uptime` 575633 are about one day higher than last
+  night, and `www.drops` is still 1.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16.
+
+## 2026-11-25
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`): unchanged. Homebridge 2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are
+  installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17, Network 11.0.104 (`stat/sysinfo`
+  `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-25T09:32Z, `stat/health`): only values changed.
+  `wan.status` `"ok"`, `www.latency` 2, a new speed test (`speedtest_lastrun` 1795523832) gave `xput_down` 934 /
+  `xput_up` 948. `num_user` 43 + 13, `num_guest` 0, `num_disconnected`/`num_pending` 0 everywhere. Every
+  `alerting_monitors[].health` is `"good"`, `vpn.status` `"unknown"`, and the Integration API still returns 401.
+- **No reboot and no drop**: `www.uptime` 661962 and `uptime_stats.WAN.uptime` 661996 are about one day higher than last
+  night, and `www.drops` is still 1.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages or the data.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16.
+
+## 2026-11-26
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`): unchanged. Homebridge 2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are
+  installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17, Network 11.0.104 (`stat/sysinfo`
+  `update_available` false).
+- **UniFi data** (`.unifi-samples/unifi.json`, generated 2026-11-26T09:32Z, `stat/health`): only values changed.
+  `wan.status` `"ok"`, `www.latency` 12, a new speed test (`speedtest_lastrun` 1795610229) gave `xput_down` 942 /
+  `xput_up` 934. `num_user` 45 + 13 (`wan.num_sta` 58), `num_guest` 0, `num_disconnected`/`num_pending` 0 everywhere.
+  Every `alerting_monitors[].health` is `"good"`, `vpn.status` `"unknown"`, and the Integration API still returns 401.
+- **No reboot and no drop**: `www.uptime` 748443, `uptime_stats.WAN.uptime` 748484 and `stat/sysinfo` `uptime` 748549
+  are about one day higher than last night, and `www.drops` is still 1.
+- **Device firmware** (`stat/device`): two APs now report 6.8.2.15592 and two switches 7.6.11.17272. The switches have
+  `uptime` ~84k s, so they restarted for the update about 23 h before the sample. The plugin doesn't read device
+  firmware, and every adopted device is connected, so "UniFi Devices" is unaffected.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. Nothing new in the installed packages, and the device firmware updates don't touch anything the
+  plugin reads.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16.
+
+## 2026-11-27
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`): unchanged. Homebridge 2.4.0 and `@homebridge/hap-nodejs` 2.2.2 are
+  installed (2.5.0 / 2.3.0 on npm, still not reviewable locally). UniFi OS 6.0.17, Network 11.0.104 (`stat/sysinfo`
+  `update_available` false).
+- **A second WAN entry, `WAN3`, appeared in `stat/health`** (`.unifi-samples/unifi.json`, generated 2026-11-27T09:33Z,
+  `wan.uptime_stats`). It has never been up: `downtime` 44852 (about 12.5 h, so it was added around 2026-11-26 21:06Z),
+  no `availability`, `uptime` or `latency_average` at the top level, and every monitor has `availability` 0. `WAN` is
+  unchanged (availability 100, `uptime` 834954). It looks like the owner configured another WAN port that isn't
+  connected yet. This is the first multi-WAN entry since the second WAN went away on 2026-10-29.
+  - **The plugin is unaffected.** `wan.status` is still `"ok"`, so WAN Status stays online, which is right: it follows
+    the active uplink, as it did on 2026-09-27 when the then-unused WAN1 was down.
+  - **First `alerting_monitors[].health` values other than `"good"`**: on `WAN3` the icmp monitor is `"unknown"` and the
+    two dns monitors are `"bad"`. So the field does report a dead link, but so far only for a WAN that has never worked.
+    It still hasn't been seen changing on the active WAN (see 2026-11-14).
+  - The gateway's `stat/device` entry isn't in tonight's outline (`_length` 7, six items shown: 3 `uap`, 3 `usw`), so
+    `last_wan_status` and the `wan3` port object couldn't be checked.
+- Otherwise only values changed: `www.latency` 2, a new speed test (`speedtest_lastrun` 1795696627) gave `xput_down` 955 /
+  `xput_up` 949. `num_user` 41 + 13 (`wan.num_sta` 54), `num_guest` 0, `num_disconnected`/`num_pending` 0 everywhere
+  (3 APs, 4 switches, 1 gateway). `vpn.status` is `"ok"` with `site_to_site_enabled` false. Integration API still 401.
+- **No reboot and no drop**: `www.uptime` 834897, `uptime_stats.WAN.uptime` 834954 and `stat/sysinfo` `uptime` 835015 are
+  about one day higher than last night, and `www.drops` is still 1.
+- **Code**: `src/` unchanged. `npm run build` and `npm test` pass (37 tests).
+
+### Built
+- No source changes. `WAN3` is one sample of a link that has never been up. A sensor built on it tonight would be
+  permanently "open" (the 2026-09-23/24 concern about the unplugged WAN1), and the 2026-10-03 rejection still holds:
+  `uptime_stats` alone doesn't say which WAN is the active uplink.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16, with one change: **"On backup WAN" / multi-WAN status moves from parked to watching.**
+  Before building, it needs (a) a sample where `WAN3` is up (does it then get `availability`/`uptime` like `WAN`, and
+  does `health` turn `"good"`?), and (b) the gateway's `stat/device` entry back in the outline to see whether
+  `last_wan_status` lists `WAN3`. If `WAN3` stays down for a week, treat it like the old unplugged WAN1 and park it
+  again. A possible shape that avoids permanent noise: a per-WAN contact sensor only for WANs that have been seen up
+  at least once since the plugin started.
+
+## 2026-12-19
+
+### Findings
+- **Versions** (`.unifi-samples/versions.json`, `node_modules/*/package.json`): first entry since 2026-11-27, and a lot
+  moved. **Homebridge 2.5.1 and `@homebridge/hap-nodejs` 2.3.1 are now installed** (both newest; were 2.4.0 / 2.2.2).
+  Console: **UniFi OS 6.0.19** (`wan.gw_version` 6.0.19.36569), **Network 11.1.61** (`stat/sysinfo`; `uptime` 1895380,
+  so the Network app last restarted about 22 days ago).
+- **Homebridge 2.5.1 / HAP 2.3.1 review** (the item pending since 2026-11-02). Neither package ships a CHANGELOG, and
+  there is no copy of the old versions to diff against, so this is a survey, not a diff.
+  - `node_modules/@homebridge/hap-nodejs/dist/lib/definitions/ServiceDefinitions.d.ts`: 75 services, and
+    `CharacteristicDefinitions.d.ts`: 258 characteristics (recorded here so a later update can be compared). Still no
+    generic numeric sensor, so LightSensor stays the way to show a number. ContactSensor, LightSensor and
+    OccupancySensor are unchanged for our purposes.
+  - `node_modules/homebridge/dist/api.d.ts`: `StaticPlatformPlugin` is still supported, and the plugin compiles and
+    passes its tests against these versions with no change. The Matter API has grown (`api.matter.switch`, external
+    Matter accessories, `isMatterAvailable()` / `isMatterExternalsOnly()`), but it still registers accessories through
+    `registerPlatformAccessories`, i.e. it needs a dynamic platform. The 2026-09-23 Matter rejection stands.
+- **A failed speed test in `stat/health`** (`.unifi-samples/unifi.json`, generated 2026-12-19T09:33Z, `www`):
+  `xput_down` 0, `xput_up` 0 and `speedtest_ping` 0, but `speedtest_lastrun` 1797597470 (about 21 h before the sample).
+  Every earlier sample with a non-zero `speedtest_lastrun` had real numbers (about 600-1200 Mbps); the only 0/0 cases
+  had `speedtest_lastrun` 0 (after a reboot, fixed 2026-10-30). The internet has also been unstable: `www.drops` is 9
+  (it was 1 on 2026-11-27), `www.uptime` is 1554 (a drop 26 min before the sample) and `uptime_stats.WAN.uptime` 5958.
+  A 0 ms ping can't be a real measurement, so this is a test that ran and failed, not a 0 Mbps line. The 2026-10-30
+  check let it through, so with `showSpeedTest` on both Speed Test sensors would read 0.0001 lux until the next
+  successful test. Caveat: `speedtest_status` is redacted (`<string:5>`), so the "failed" reading is my interpretation
+  of the three zeros, not a status string I could read.
+- Everything else the plugin reads is present with the same types: `wan.status` `"ok"`, `www.latency` 12, `num_user`
+  48 + 13 (`wan.num_sta` 61), `num_guest` 0, `num_disconnected`/`num_pending` 0 everywhere (3 APs, 4 switches, 1
+  gateway). So OS 6.0.19 / Network 11.1.61 need no other change.
+- **`WAN3` is still down** (`wan.uptime_stats.WAN3`: no `availability`, `downtime` 5989, monitors `"bad"`/`"unknown"`),
+  three weeks after it appeared. The gateway is again missing from the `stat/device` outline (`_length` 7, six items
+  shown), so `last_wan_status` couldn't be checked. Integration API still 401.
+
+### Built
+- **Fix: a failed speed test no longer shows as 0 Mbps.** In `src/unifiClient.ts`, when `www` reports `xput_down` 0,
+  `xput_up` 0 and `speedtest_ping` 0 together, the result is treated as "no result" (null), so the Speed Test sensors
+  keep their last value, the same as after a reboot. Anything else still goes through: a 0 in only one direction, or
+  0/0 from a console that doesn't report `speedtest_ping`. No extra requests, no new accessory. No new option: this
+  corrects the existing `showSpeedTest` sensors, as the 2026-10-30 fix did; the README and `config.schema.json`
+  descriptions mention it.
+- Tests (`test/unifiClient.test.js`): mock modes `failedtest` (tonight's shape), `zerodown` and `zeronoping`; null for
+  a failed test with the rest of the reading intact; zeros that aren't the failed shape still go through; both sensors
+  keep 872 / 943 across test, failed test, test with one login and three GETs. `npm test`: 40 pass.
+
+### Ideas for future nights (ranked)
+- Unchanged from 2026-11-16, except: **multi-WAN status is parked again.** `WAN3` has been down for three weeks, which
+  is the 2026-11-27 condition for treating it like the old unplugged WAN1. Bring it back if `WAN3` is ever seen up.
+- "Review Homebridge 2.5 / HAP-NodeJS 2.3" is done (see findings); nothing in them to adopt.
+- For the sample tool (outside `src/`, owner's call): un-redacting `speedtest_status` would confirm tonight's
+  interpretation, and the gateway entry keeps dropping out of the `stat/device` outline.
