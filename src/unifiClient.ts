@@ -11,7 +11,7 @@ export interface WanStats {
   downloadMbps: number; uploadMbps: number; isOnline: boolean;
   /** Internet latency from the "www" health subsystem, or null when UniFi doesn't report one. */
   latencyMs: number | null;
-  /** Last UniFi speed test result ("www" xput_down/xput_up, Mbps), or null when not reported or no test has run. */
+  /** Last UniFi speed test result ("www" xput_down/xput_up, Mbps), or null when not reported, no test has run, or the test failed. */
   speedTestDownMbps: number | null;
   speedTestUpMbps: number | null;
   /** Connected clients (users + guests on the "wlan" and "lan" subsystems), or null when not reported. */
@@ -189,14 +189,20 @@ export class UnifiClient {
     this.loginFailures = 0;
     // After a gateway reboot UniFi reports xput_down/xput_up 0 with speedtest_lastrun 0 until the next
     // test runs. That means "no test yet", not 0 Mbps. Consoles that omit speedtest_lastrun are trusted.
-    const noSpeedTest = reading(www?.speedtest_lastrun) === 0;
+    const down = reading(www?.xput_down);
+    const up = reading(www?.xput_up);
+    // A test that ran but measured nothing reports 0 down, 0 up and a 0 ms ping with speedtest_lastrun set
+    // (2026-12-19 sample, during an internet drop). No real test has a 0 ms ping, so that is a failed test,
+    // not a 0 Mbps line. A 0 without speedtest_ping reported is still trusted.
+    const noSpeedTest = reading(www?.speedtest_lastrun) === 0
+      || (down === 0 && up === 0 && reading(www?.speedtest_ping) === 0);
     return {
       downloadMbps: (rate(wan['rx_bytes-r']) * 8) / 1_000_000,
       uploadMbps: (rate(wan['tx_bytes-r']) * 8) / 1_000_000,
       isOnline: wan.status === 'ok',
       latencyMs: reading(www?.latency),
-      speedTestDownMbps: noSpeedTest ? null : reading(www?.xput_down),
-      speedTestUpMbps: noSpeedTest ? null : reading(www?.xput_up),
+      speedTestDownMbps: noSpeedTest ? null : down,
+      speedTestUpMbps: noSpeedTest ? null : up,
       clientCount: clients([wlan, lan]),
       devicesOffline: sum([wlan, lan, wan].map((s) => reading(s?.num_disconnected))),
     };
